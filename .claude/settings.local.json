@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nInitial commit: A.DOT 학교 찾기 애플리케이션\n\n- 지점 선택 및 반경 내 학교 검색 기능\n- 학교 검색 및 가까운 지점 찾기\n- 엑셀 다운로드 기능 \\(주소 포함\\)\n- 지도 기반 시각화 \\(Leaflet\\)\n- 요약 정보 카드 \\(세로형 레이아웃\\)\n\nCo-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>\nEOF\n\\)\")"
+    ]
+  }
+}

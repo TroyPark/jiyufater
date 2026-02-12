@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>A.DOT 주변 학교 찾기</title>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@latest/dist/web/variable/pretendardvariable.css">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="./assets/adot_logo.png" alt="A.DOT 로고" class="logo">
+      <div class="brand-text">
+        <div class="brand-title">A.DOT 학교 찾기</div>
+        <div class="brand-sub">가까운 학교를 쉽고 빠르게 찾아보세요</div>
+      </div>
+    </div>
+
+    <div class="global-search">
+      <div class="search-label">🔍 학교 검색</div>
+      <div class="searchbox">
+        <input id="schoolSearch" type="text" placeholder="학교 이름을 검색하세요 (예: 대일고, 반포중)" autocomplete="off"/>
+        <div id="schoolSuggest" class="suggest hidden"></div>
+      </div>
+    </div>
+
+    <button id="homeBtn" class="home-btn" type="button" aria-label="홈으로">
+      <span class="home-ic">🏠</span>
+      <span class="home-tx">처음으로</span>
+    </button>
+
+  </header>
+
+  <div class="shell">
+    <aside class="panel">
+      <section class="card">
+        <div class="card-title">📍 지점 선택하기</div>
+
+        <label class="field">
+          <span class="field-label">A.DOT 지점</span>
+          <select id="branchSelect" class="select"></select>
+        </label>
+
+        <div class="seg-wrap">
+          <div class="seg-label">검색 반경</div>
+          <div class="seg" role="tablist" aria-label="반경 선택">
+            <button class="seg-btn" data-radius="1" type="button">1km</button>
+            <button class="seg-btn is-active" data-radius="3" type="button">3km</button>
+            <button class="seg-btn" data-radius="5" type="button">5km</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab is-active" data-type="all" type="button">전체</button>
+          <button class="tab" data-type="고등학교" type="button">고등학교</button>
+          <button class="tab" data-type="중학교" type="button">중학교</button>
+        </div>
+
+        <div class="meta-row">
+          <div class="pill" id="pillBranch">지점을 선택해 주세요 👆</div>
+          <div class="pill pill-muted" id="pillAddress">—</div>
+        </div>
+      </section>
+
+      <section class="card card-grow">
+        <div class="card-title">
+          <span>🎯 주변 학교 목록 (가까운 순)</span>
+          <button id="excelDownBtn" class="excel-btn" type="button" title="엑셀 다운로드">
+            📥 엑셀 다운로드
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width:56px;">#</th>
+                <th style="width:220px;">학교명</th>
+                <th style="width:70px;">구분</th>
+                <th style="width:86px;">특성</th>
+                <th style="width:86px;">거리</th>
+                <th style="width:72px;">1학년</th>
+                <th style="width:72px;">2학년</th>
+                <th style="width:72px;">3학년</th>
+                <th style="width:90px;">홈페이지</th>
+              </tr>
+            </thead>
+            <tbody id="resultBody">
+              <tr><td colspan="9" class="empty">지점을 선택하면 주변 학교 목록이 표시됩니다 ✨</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="footnote">
+        <div class="legend">
+          <span class="dot dot-branch"></span> A.DOT 지점
+          <span class="dot dot-hs"></span> 고등학교
+          <span class="dot dot-ms"></span> 중학교
+        </div>
+        <div class="small">💡 지도는 OpenStreetMap을 사용하며, 학교 목록은 직선 거리 기준으로 정렬됩니다.</div>
+      </section>
+    </aside>
+
+    <main class="mapwrap">
+      <div id="map"></div>
+      <div class="map-overlay" id="nearBranchBox" aria-live="polite"></div>
+      <section class="card card-summary map-summary">
+        <div class="card-title">📊 요약 정보</div>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label">🏫 학교 수</div>
+            <div class="kpi-value" id="kpiCount">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">👨‍🎓 학생 수 (1~3학년)</div>
+            <div class="kpi-value" id="kpiStudents">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">📌 가장 가까운 학교</div>
+            <div class="kpi-value" id="kpiNearest">—</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
